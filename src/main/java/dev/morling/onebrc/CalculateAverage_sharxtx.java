@@ -2,6 +2,7 @@ package dev.morling.onebrc;
 
 import java.io.*;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -28,7 +29,7 @@ public class CalculateAverage_sharxtx {
 
         String filePath = args.length > 0 ? args[0] : "./measurements.txt";
 
-        Map<String, Measurements> map = new TreeMap<>();
+        Map<String, Measurements> map = new HashMap<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;
@@ -52,7 +53,7 @@ public class CalculateAverage_sharxtx {
             throw new RuntimeException(e);
         }
 
-        System.out.println(map);
+        System.out.println(new TreeMap<>(map));
     }
 }
 
