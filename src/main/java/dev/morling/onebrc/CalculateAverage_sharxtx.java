@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.TreeMap;
 
+import dev.morling.onebrc.CalculateAverage_sharxtx.Measurements;
+
 public class CalculateAverage_sharxtx {
 
     static class Measurements {
@@ -31,16 +33,20 @@ public class CalculateAverage_sharxtx {
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;
             while ((line = br.readLine()) != null) {
-                String[] entires = line.split(";");
+                String[] entries = line.split(";");
+                double temp = Double.parseDouble(entries[1]) * 10;
 
-                if (!map.containsKey(entires[0])) {
-                    map.put(entires[0], new Measurements());
+                Measurements m = map.get(entries[0]);
+
+                if (m == null) {
+                    m = new Measurements();
+                    map.put(entries[0], m);
                 }
 
-                map.get(entires[0]).sum += Double.parseDouble(entires[1]) * 10;
-                map.get(entires[0]).count += 1;
-                map.get(entires[0]).min = Math.min(map.get(entires[0]).min, Double.parseDouble(entires[1]) * 10);
-                map.get(entires[0]).max = Math.max(map.get(entires[0]).max, Double.parseDouble(entires[1]) * 10);
+                m.sum += temp;
+                m.count += 1;
+                m.min = Math.min(m.min, temp);
+                m.max = Math.max(m.max, temp);
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
