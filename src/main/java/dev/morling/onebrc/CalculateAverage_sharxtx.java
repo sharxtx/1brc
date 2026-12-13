@@ -1,22 +1,19 @@
 package dev.morling.onebrc;
 
 import java.io.*;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-import dev.morling.onebrc.CalculateAverage_sharxtx.Measurements;
-
 public class CalculateAverage_sharxtx {
 
     static class Measurements {
-        double min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, sum = 0;
-        int count = 0;
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, count = 0;
+        long sum = 0;
 
         @Override
         public String toString() {
-            return round(min) / 10 + "/" + round((sum / count) / 10) + "/" + round(max) / 10;
+            return round(min) / 10 + "/" + round(((double) sum / count) / 10) + "/" + round(max) / 10;
         }
 
         private Double round(double value) {
@@ -34,14 +31,16 @@ public class CalculateAverage_sharxtx {
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;
             while ((line = br.readLine()) != null) {
-                String[] entries = line.split(";");
-                double temp = Double.parseDouble(entries[1]) * 10;
+                // String[] entries = line.split(";");
+                int colonIdx = line.indexOf(";");
+                String station = line.substring(0, colonIdx);
+                int temp = parseTemp(line.substring(colonIdx+1));
 
-                Measurements m = map.get(entries[0]);
+                Measurements m = map.get(station);
 
                 if (m == null) {
                     m = new Measurements();
-                    map.put(entries[0], m);
+                    map.put(station, m);
                 }
 
                 m.sum += temp;
@@ -54,6 +53,19 @@ public class CalculateAverage_sharxtx {
         }
 
         System.out.println(new TreeMap<>(map));
+    }
+
+    private static int parseTemp(String temp) {
+        int res = 0;
+        boolean isNegative = false;
+
+        for(char ch: temp.toCharArray()) {
+            if(ch == '-') isNegative = true;
+            else if(ch == '.') continue;
+            else res = res * 10 + (ch - '0');
+        }
+
+        return isNegative ? res * -1 : res;
     }
 }
 
